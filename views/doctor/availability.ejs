@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+
+<h1>Doctor Availability Management</h1>
+<p class="muted">Core Feature 1: Doctors can create availability windows for patients to request appointments.</p>
+
+<div class="grid">
+  <section class="card">
+    <h2>Add Availability</h2>
+
+    <form method="POST" action="/doctor/availability" class="form">
+      <label>Available Date</label>
+      <input type="date" name="availableDate" required>
+
+      <label>Start Time</label>
+      <input type="time" name="startTime" required>
+
+      <label>End Time</label>
+      <input type="time" name="endTime" required>
+
+      <button type="submit">Create Availability Window</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Your Availability Windows</h2>
+
+    <% if (!availabilities.length) { %>
+      <p>No availability slots created yet.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% availabilities.forEach(slot => { %>
+            <tr>
+              <td><%= slot.available_date %></td>
+              <td><%= slot.start_time %></td>
+              <td><%= slot.end_time %></td>
+              <td>
+                <% if (slot.status === 'booked') { %>
+                  <span class="badge booked">Closed</span>
+                <% } else { %>
+                  <span class="badge open">Available</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

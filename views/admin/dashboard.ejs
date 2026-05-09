@@ -1,0 +1,138 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1>Admin Reports Dashboard</h1>
+    <p class="muted">View doctors, patients, appointments, and appointment slot statistics.</p>
+  </div>
+  <a href="/admin/doctors/create" class="button">Create Doctor</a>
+</div>
+
+<section class="stats">
+  <div class="stat-card">
+    <span>Total Doctors</span>
+    <strong><%= report.summary.doctors.total %></strong>
+  </div>
+
+  <div class="stat-card">
+    <span>Total Patients</span>
+    <strong><%= report.summary.patients.total %></strong>
+  </div>
+
+  <div class="stat-card">
+    <span>Total Appointments</span>
+    <strong><%= report.summary.appointments.total %></strong>
+  </div>
+
+  <div class="stat-card">
+    <span>Available Slots</span>
+    <strong><%= report.summary.availableSlots.total %></strong>
+  </div>
+
+  <div class="stat-card">
+    <span>Pending Requests</span>
+    <strong><%= report.summary.pendingAppointments.total %></strong>
+  </div>
+
+  <div class="stat-card">
+    <span>Approved Appointments</span>
+    <strong><%= report.summary.confirmedAppointments.total %></strong>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Doctors Report</h2>
+
+  <% if (!report.doctors.length) { %>
+    <p>No doctors created yet.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Specialization</th>
+          <th>Department</th>
+          <th>Appointments</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% report.doctors.forEach(doctor => { %>
+          <tr>
+            <td><%= doctor.name %></td>
+            <td><%= doctor.email %></td>
+            <td><%= doctor.specialization %></td>
+            <td><%= doctor.department || '-' %></td>
+            <td><%= doctor.appointment_count %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Patients Report</h2>
+
+  <% if (!report.patients.length) { %>
+    <p>No patients registered yet.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Date of Birth</th>
+          <th>Appointments</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% report.patients.forEach(patient => { %>
+          <tr>
+            <td><%= patient.name %></td>
+            <td><%= patient.email %></td>
+            <td><%= patient.phone || '-' %></td>
+            <td><%= patient.date_of_birth || '-' %></td>
+            <td><%= patient.appointment_count %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>Doctors Appointment Report</h2>
+
+  <% if (!report.appointments.length) { %>
+    <p>No appointment has been booked yet.</p>
+  <% } else { %>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Specialization</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% report.appointments.forEach(appointment => { %>
+          <tr>
+            <td><%= appointment.appointment_date %></td>
+            <td><%= appointment.appointment_time %> - <%= appointment.appointment_end_time %></td>
+            <td><%= appointment.patient_name %></td>
+            <td><%= appointment.doctor_name %></td>
+            <td><%= appointment.specialization %></td>
+            <td><span class="badge open"><%= appointment.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

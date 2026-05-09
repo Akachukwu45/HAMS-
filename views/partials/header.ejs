@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | HAMS</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/" class="brand">HAMS</a>
+
+    <% if (currentUser) { %>
+      <div class="nav-links">
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/admin/dashboard">Reports</a>
+          <a href="/admin/doctors/create">Create Doctor</a>
+        <% } %>
+
+        <% if (currentUser.role === 'doctor') { %>
+          <a href="/doctor/availability">Availability</a>
+          <a href="/doctor/appointments">Appointment Requests</a>
+        <% } %>
+
+        <% if (currentUser.role === 'patient') { %>
+          <a href="/patient/appointments">Appointments</a>
+        <% } %>
+      </div>
+
+      <div class="nav-right">
+        <span><%= currentUser.name %> (<%= currentUser.role %>)</span>
+        <form method="POST" action="/logout">
+          <button type="submit" class="link-button">Logout</button>
+        </form>
+      </div>
+    <% } else { %>
+      <div class="nav-right">
+        <a href="/login">Login</a>
+        <a href="/register" class="nav-button">Create Patient Account</a>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <% if (success && success.length) { %>
+      <div class="alert success"><%= success[0] %></div>
+    <% } %>
+
+    <% if (error && error.length) { %>
+      <div class="alert error"><%= error[0] %></div>
+    <% } %>
+
+    <% if (info && info.length) { %>
+      <div class="alert info"><%= info[0] %></div>
+    <% } %>

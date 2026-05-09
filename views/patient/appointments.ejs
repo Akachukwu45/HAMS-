@@ -1,0 +1,153 @@
+<%- include('../partials/header') %>
+
+<h1>Patient Appointment Booking</h1>
+<p class="muted">Patients request appointments. Doctors approve or reject them from their dashboard.</p>
+
+<div class="grid">
+  <section class="card">
+    <h2>Request Appointment</h2>
+
+    <% if (!availableSlots.length) { %>
+      <p>No doctor availability has been created yet.</p>
+    <% } else { %>
+      <form method="POST" action="/patient/appointments" class="form">
+        <label>Doctor Availability</label>
+        <select name="doctorAvailabilityId" id="doctorAvailabilityId" required>
+          <option value="">-- Select doctor availability --</option>
+          <% availableSlots.forEach(slot => { %>
+            <option value="<%= slot.id %>">
+              <%= slot.doctor_name %> —
+              <%= slot.specialization %> —
+              <%= slot.available_date %>
+              (<%= slot.start_time %> - <%= slot.end_time %>)
+            </option>
+          <% }) %>
+        </select>
+
+        <label>Duration</label>
+        <select name="durationMinutes" id="durationMinutes" required>
+          <option value="30">30 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="90">1 hour 30 minutes</option>
+          <option value="120">2 hours</option>
+        </select>
+
+        <label>Start Time</label>
+        <select name="startTime" id="startTime" required>
+          <option value="">-- Select availability first --</option>
+        </select>
+
+        <p class="muted small" id="durationHint">
+          Choose a time and duration that fits inside the doctor’s available window.
+        </p>
+
+        <label>Reason for Visit</label>
+        <textarea name="reason" rows="4" placeholder="Example: General checkup"></textarea>
+
+        <button type="submit">Submit Appointment Request</button>
+      </form>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <h2>My Appointments</h2>
+
+    <% if (!appointments.length) { %>
+      <p>You have not requested any appointment yet.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Doctor</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% appointments.forEach(appointment => { %>
+            <tr>
+              <td><%= appointment.appointment_date %></td>
+              <td><%= appointment.appointment_time %> - <%= appointment.appointment_end_time %></td>
+              <td>
+                <%= appointment.doctor_name %>
+                <br>
+                <small><%= appointment.specialization %></small>
+              </td>
+              <td><%= appointment.duration_minutes %> mins</td>
+              <td>
+                <span class="badge <%= appointment.status === 'confirmed' ? 'open' : appointment.status === 'pending' ? 'pending' : 'booked' %>">
+                  <%= appointment.status %>
+                </span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </section>
+</div>
+
+<script>
+  const availableSlots = <%- availableSlotsJson %>;
+
+  const availabilitySelect = document.getElementById('doctorAvailabilityId');
+  const startTimeSelect = document.getElementById('startTime');
+  const durationSelect = document.getElementById('durationMinutes');
+  const durationHint = document.getElementById('durationHint');
+
+  function timeToMinutes(time) {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  }
+
+  function minutesToTime(totalMinutes) {
+    const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+    const minutes = String(totalMinutes % 60).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  }
+
+  function populateStartTimes() {
+    const slotId = Number(availabilitySelect.value);
+    const duration = Number(durationSelect.value);
+    const slot = availableSlots.find((item) => Number(item.id) === slotId);
+
+    startTimeSelect.innerHTML = '';
+
+    if (!slot) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = '-- Select availability first --';
+      startTimeSelect.appendChild(option);
+      return;
+    }
+
+    const start = timeToMinutes(slot.start_time);
+    const end = timeToMinutes(slot.end_time);
+    const latestStart = end - duration;
+
+    if (latestStart < start) {
+      const option = document.createElement('option');
+      option.value = '';
+      option.textContent = 'Duration does not fit this availability';
+      startTimeSelect.appendChild(option);
+      durationHint.textContent = `${duration} minutes does not fit inside ${slot.start_time} - ${slot.end_time}.`;
+      return;
+    }
+
+    for (let time = start; time <= latestStart; time += 30) {
+      const option = document.createElement('option');
+      option.value = minutesToTime(time);
+      option.textContent = minutesToTime(time);
+      startTimeSelect.appendChild(option);
+    }
+
+    durationHint.textContent = `Available window: ${slot.start_time} - ${slot.end_time}. Duration selected: ${duration} minutes.`;
+  }
+
+  availabilitySelect?.addEventListener('change', populateStartTimes);
+  durationSelect?.addEventListener('change', populateStartTimes);
+</script>
+
+<%- include('../partials/footer') %>

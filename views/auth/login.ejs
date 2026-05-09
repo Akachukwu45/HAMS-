@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+
+<div class="auth-card">
+  <h1>Login</h1>
+
+  <form method="POST" action="/login" class="form">
+    <label>Email</label>
+    <input type="email" name="email" placeholder="patient@hams.test" required>
+
+    <label>Password</label>
+    <input type="password" name="password" placeholder="password123" required>
+
+    <button type="submit">Login</button>
+  </form>
+
+  <p class="muted center">
+    New patient? <a href="/register">Create an account</a>
+  </p>
+
+  <div class="hint">
+    <p><strong>Patient:</strong> patient@hams.test / password123</p>
+    <p><strong>Doctor:</strong> doctor@hams.test / password123</p>
+    <p><strong>Admin:</strong> admin@hams.test / password123</p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+
+<div class="auth-card wide">
+  <h1>Create Patient Account</h1>
+  <p class="muted">Patients can self-register. Doctors are created by admin only.</p>
+
+  <form method="POST" action="/register" class="form">
+    <label>Full Name</label>
+    <input type="text" name="name" placeholder="Example: John Patient" required>
+
+    <label>Email</label>
+    <input type="email" name="email" placeholder="john@example.com" required>
+
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Minimum 6 characters" required>
+
+    <label>Phone</label>
+    <input type="text" name="phone" placeholder="08000000000">
+
+    <label>Date of Birth</label>
+    <input type="date" name="dateOfBirth">
+
+    <label>Address</label>
+    <textarea name="address" rows="3" placeholder="Patient address"></textarea>
+
+    <button type="submit">Create Account</button>
+  </form>
+
+  <p class="muted center">
+    Already have an account? <a href="/login">Login</a>
+  </p>
+</div>
+
+<%- include('../partials/footer') %>

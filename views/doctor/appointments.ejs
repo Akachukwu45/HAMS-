@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+  <h1>Doctor Appointment Requests</h1>
+  <p class="muted">Approve or reject pending appointment requests from patients.</p>
+
+  <section class="card">
+    <h2>Appointment Requests</h2>
+
+    <% if (!appointments.length) { %>
+      <p>No appointment requests yet.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Patient</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Doctor Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% appointments.forEach(appointment=> { %>
+              <tr>
+                <td>
+                  <%= appointment.appointment_date %>
+                </td>
+                <td>
+                  <%= appointment.appointment_time %> - <%= appointment.appointment_end_time %>
+                </td>
+                <td>
+                  <%= appointment.patient_name %>
+                    <br>
+                    <small>
+                      <%= appointment.patient_email %>
+                    </small>
+                    <br>
+                    <small>
+                      <%= appointment.patient_phone || '' %>
+                    </small>
+                </td>
+                <td>
+                  <%= appointment.reason || '-' %>
+                </td>
+                <td>
+                  <span
+                    class="badge <%= appointment.status === 'confirmed' ? 'open' : appointment.status === 'pending' ? 'pending' : 'booked' %>">
+                    <%= appointment.status %>
+                  </span>
+                </td>
+                <td>
+                  <% if (appointment.status==='pending' ) { %>
+                    <div class="doctor-action-buttons">
+                      <form method="POST" action="/doctor/appointments/<%= appointment.id %>/approve">
+                        <button type="submit" class="approve-button">Approve</button>
+                      </form>
+
+                      <form method="POST" action="/doctor/appointments/<%= appointment.id %>/reject">
+                        <button type="submit" class="reject-button">Reject</button>
+                      </form>
+                    </div>
+                    <% } else if (appointment.status==='confirmed' ) { %>
+                      <span class="muted">Already approved</span>
+                      <% } else if (appointment.status==='rejected' ) { %>
+                        <span class="muted">Rejected</span>
+                        <% } else { %>
+                          <span class="muted">No action</span>
+                          <% } %>
+                </td>
+              </tr>
+              <% }) %>
+          </tbody>
+        </table>
+        <% } %>
+  </section>
+
+  <%- include('../partials/footer') %>
